@@ -1,5 +1,7 @@
 import numpy as np
 
+from .terrain_types import COSTS
+
 
 class TerrainMap:
     def __init__(self, width, height):
@@ -25,3 +27,6 @@ class TerrainMap:
                 f"(width={self.width}, height={self.height})"
             )
         self.grid[y, x] = terrain_type
+
+    def get_cost(self, x, y):
+        return COSTS[int(self.get_cell(x, y))]
