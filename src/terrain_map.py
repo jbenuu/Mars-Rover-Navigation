@@ -1,6 +1,6 @@
 import numpy as np
 
-from terrain_types import COSTS
+from .terrain_types import COSTS
 
 
 class TerrainMap:
