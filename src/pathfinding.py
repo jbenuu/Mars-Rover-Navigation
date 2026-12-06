@@ -27,6 +27,11 @@ MOVES = [
 
 
 def a_star_search(terrain_map, start, goal):
+    # No route is possible if the start or goal is off the grid or blocked.
+    for cell in (start, goal):
+        if not terrain_map.in_bounds(*cell) or not terrain_map.is_passable(*cell):
+            return None
+
     frontier = [(0, start)]
     came_from = {start: None}
     cost_so_far = {start: 0}
@@ -42,10 +47,26 @@ def a_star_search(terrain_map, start, goal):
             if not terrain_map.in_bounds(*neighbour):
                 continue
 
-            new_cost = cost_so_far[current] + step_cost
+            # Obstacles are impassable, so never move into one.
+            if not terrain_map.is_passable(*neighbour):
+                continue
+
+            # No corner cutting: a diagonal move squeezes between two straight
+            # neighbours, and is not allowed if either of them is an obstacle.
+            if dx != 0 and dy != 0:
+                if not terrain_map.is_passable(current[0] + dx, current[1]):
+                    continue
+                if not terrain_map.is_passable(current[0], current[1] + dy):
+                    continue
+
+            # step_cost is the move multiplier (1 straight, sqrt(2) diagonal);
+            # scale it by the terrain cost of the cell being moved into.
+            new_cost = cost_so_far[current] + step_cost * terrain_map.get_cost(*neighbour)
             if neighbour not in cost_so_far or new_cost < cost_so_far[neighbour]:
                 cost_so_far[neighbour] = new_cost
                 came_from[neighbour] = current
+                # The heuristic is still valid: the cheapest terrain costs 1,
+                # so it never overestimates the remaining cost.
                 priority = new_cost + heuristic(neighbour, goal)
                 heapq.heappush(frontier, (priority, neighbour))
 
