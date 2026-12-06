@@ -1,6 +1,6 @@
 import numpy as np
 
-from .terrain_types import COSTS
+from .terrain_types import COSTS, OBSTACLES
 
 
 class TerrainMap:
@@ -28,5 +28,10 @@ class TerrainMap:
             )
         self.grid[y, x] = terrain_type
 
+    def is_passable(self, x, y):
+        return int(self.get_cell(x, y)) not in OBSTACLES.values()
+
     def get_cost(self, x, y):
+        if not self.is_passable(x, y):
+            raise ValueError(f"Cell ({x}, {y}) is impassable (obstacle)")
         return COSTS[int(self.get_cell(x, y))]
