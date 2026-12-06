@@ -10,5 +10,15 @@ TERRAIN = {
 
 FLAT, SAND, GENTLE_SLOPE, STEEP_SLOPE = (v for v, _ in TERRAIN.values())
 
-# integer terrain value -> movement cost
+# Obstacles are impassable, so they have an integer value but no movement cost.
+# name: integer value
+OBSTACLES = {
+    "ROCK": 4,
+    "CLIFF": 5,
+    "PIT": 6,
+}
+
+ROCK, CLIFF, PIT = OBSTACLES.values()
+
+# integer terrain value -> movement cost (passable terrain only)
 COSTS = {value: cost for value, cost in TERRAIN.values()}
