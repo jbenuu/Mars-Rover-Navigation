@@ -42,10 +42,14 @@ def a_star_search(terrain_map, start, goal):
             if not terrain_map.in_bounds(*neighbour):
                 continue
 
-            new_cost = cost_so_far[current] + step_cost
+            # step_cost is the move multiplier (1 straight, sqrt(2) diagonal);
+            # scale it by the terrain cost of the cell being moved into.
+            new_cost = cost_so_far[current] + step_cost * terrain_map.get_cost(*neighbour)
             if neighbour not in cost_so_far or new_cost < cost_so_far[neighbour]:
                 cost_so_far[neighbour] = new_cost
                 came_from[neighbour] = current
+                # The heuristic is still valid: the cheapest terrain costs 1,
+                # so it never overestimates the remaining cost.
                 priority = new_cost + heuristic(neighbour, goal)
                 heapq.heappush(frontier, (priority, neighbour))
 
