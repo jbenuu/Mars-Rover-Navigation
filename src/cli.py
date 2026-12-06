@@ -10,6 +10,7 @@ import sys
 from .pathfinding import find_path
 from .terrain_map import TerrainMap
 from .terrain_types import (
+    FLAT,
     SAND,
     GENTLE_SLOPE,
     STEEP_SLOPE,
@@ -45,6 +46,55 @@ def build_demo_map():
     terrain.set_cell(1, 5, PIT)
 
     return terrain
+
+
+# One character per terrain type, used when drawing the grid.
+SYMBOLS = {
+    FLAT: ".",
+    SAND: "s",
+    GENTLE_SLOPE: "/",
+    STEEP_SLOPE: "^",
+    ROCK: "#",
+    CLIFF: "X",
+    PIT: "O",
+}
+
+# Characters used for the route, drawn on top of the terrain.
+ROUTE_SYMBOL = "*"
+START_SYMBOL = "S"
+GOAL_SYMBOL = "G"
+
+# Shown below the grid so every symbol is explained.
+LEGEND = (
+    ". flat   s sand   / gentle slope   ^ steep slope\n"
+    "# rock   X cliff   O pit\n"
+    "* route   S start   G goal"
+)
+
+
+def print_grid(terrain_map, route):
+    """Print the terrain as text with the route drawn on top of it."""
+    # Start from the terrain symbol for every cell, one list of characters per row.
+    rows = [
+        [SYMBOLS[int(terrain_map.get_cell(x, y))] for x in range(terrain_map.width)]
+        for y in range(terrain_map.height)
+    ]
+
+    # Draw the route over the terrain, then mark the goal and start cells.
+    # The start is drawn last, so it wins if start and goal are the same cell.
+    for x, y in route:
+        rows[y][x] = ROUTE_SYMBOL
+    gx, gy = route[-1]
+    rows[gy][gx] = GOAL_SYMBOL
+    sx, sy = route[0]
+    rows[sy][sx] = START_SYMBOL
+
+    # y=0 is the top row; cells in a row are separated by a space.
+    for row in rows:
+        print(" ".join(row))
+
+    print()
+    print(LEGEND)
 
 
 def parse_point(text):
@@ -106,6 +156,10 @@ def main(argv=None):
     # A route of N cells takes N - 1 steps.
     print(f"Route: {path}")
     print(f"Steps: {len(path) - 1}")
+
+    # Show the map with the route on it (only reached when a route was found).
+    print()
+    print_grid(terrain, path)
 
 
 if __name__ == "__main__":
