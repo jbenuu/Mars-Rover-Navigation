@@ -50,3 +50,28 @@ def a_star_search(terrain_map, start, goal):
                 heapq.heappush(frontier, (priority, neighbour))
 
     return None
+
+
+def reconstruct_path(came_from, start, goal):
+    if start == goal:
+        return [start]
+
+    # a_star_search stores the start cell as came_from[start] = None,
+    # so walk back from the goal until we reach that None.
+    path = []
+    current = goal
+    while current is not None:
+        path.append(current)
+        current = came_from[current]
+
+    path.reverse()
+    return path
+
+
+def find_path(terrain_map, start, goal):
+    result = a_star_search(terrain_map, start, goal)
+    if result is None:
+        return None
+
+    came_from, _ = result
+    return reconstruct_path(came_from, start, goal)
