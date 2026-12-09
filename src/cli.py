@@ -127,6 +127,7 @@ def build_parser():
     parser.add_argument(
         "--goal", required=True, type=parse_point, help="goal cell as x,y"
     )
+    parser.add_argument("--plot", action="store_true", help="show a picture of the route")
     return parser
 
 
@@ -134,6 +135,53 @@ def fail(message):
     """Print an error message and exit with a non-zero code."""
     print(f"Error: {message}", file=sys.stderr)
     sys.exit(1)
+
+
+def plot_route(terrain_map, route):
+    """Show the terrain as a coloured picture with the route on top."""
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import ListedColormap
+    from matplotlib.patches import Patch
+
+    # 1. Turn the map into rows of terrain codes (0 to 6).
+    grid = []
+    for y in range(terrain_map.height):
+        row = []
+        for x in range(terrain_map.width):
+            row.append(int(terrain_map.get_cell(x, y)))
+        grid.append(row)
+
+    # 2. One colour for each terrain code, in order 0 to 6.
+    names = ["Flat", "Sand", "Gentle slope", "Steep slope", "Rock", "Cliff", "Pit"]
+    colours = ["#e8e8e8", "#e6c27a", "#a8c686", "#6b8e4e", "#555555", "#222222", "#8b0000"]
+    cmap = ListedColormap(colours)
+
+    # 3. Draw the terrain as coloured squares.
+    fig, ax = plt.subplots(figsize=(9, 6))
+    ax.imshow(grid, cmap=cmap, vmin=0, vmax=6)
+
+    # 4. Draw the route as a blue line.
+    xs = [x for x, y in route]
+    ys = [y for x, y in route]
+    ax.plot(xs, ys, color="blue", linewidth=2, marker="o", markersize=4)
+
+    # 5. Mark the start (green) and the goal (gold).
+    ax.scatter(xs[0], ys[0], color="lime", s=150, edgecolors="black", zorder=3)
+    ax.scatter(xs[-1], ys[-1], color="gold", s=150, edgecolors="black", zorder=3)
+
+    # 6. Legend, title and axis numbers.
+    handles = [Patch(color=c, label=n) for c, n in zip(colours, names)]
+    handles += [
+        Patch(color="blue", label="Route"),
+        Patch(color="lime", label="Start"),
+        Patch(color="gold", label="Goal"),
+    ]
+    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.02, 1))
+    ax.set_title(f"Route: {len(route) - 1} steps")
+    ax.set_xticks(range(terrain_map.width))
+    ax.set_yticks(range(terrain_map.height))
+    plt.tight_layout()
+    plt.show()
 
 
 def main(argv=None):
@@ -160,6 +208,8 @@ def main(argv=None):
     # Show the map with the route on it (only reached when a route was found).
     print()
     print_grid(terrain, path)
+    if args.plot:
+        plot_route(terrain, path)
 
 
 if __name__ == "__main__":
